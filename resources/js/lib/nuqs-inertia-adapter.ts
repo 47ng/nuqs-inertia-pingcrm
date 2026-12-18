@@ -8,6 +8,18 @@ import {
 } from 'nuqs/adapters/custom';
 import * as React from 'react';
 
+type InertiaVisitExtras = {
+  only?: string[];
+  except?: string[];
+  reset?: string[];
+};
+
+let extras: InertiaVisitExtras = {};
+
+export function withInertiaOptions(next: InertiaVisitExtras) {
+  extras = next;
+}
+
 const getOrigin = () =>
   typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
 
@@ -36,8 +48,10 @@ function useNuqsInertiaAdapter(): AdapterInterface {
           replace: options.history === 'replace',
           preserveScroll: !options.scroll,
           preserveState: true,
-          async: true
+          async: true,
+          ...extras,
         });
+        extras = {}; // Prevent leaks into the next update
         return;
       }
 
